@@ -15,3 +15,8 @@ tests/fixtures/local/
 # `git add docs/math-notes/` put 844 MB of video on the public repo once.
 docs/math-notes/anim/render/
 docs/math-notes/anim/probe*.png
+
+# Local-only record of where the untracked files above (renders, the local
+# save fixture, shipped zips) are backed up off this machine. It names hosts
+# and paths on a home network, so it stays out of the public repo.
+BACKUPS.local.md
