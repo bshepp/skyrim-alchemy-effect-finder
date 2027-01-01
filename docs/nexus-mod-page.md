@@ -3,7 +3,8 @@
 Prepared 2026-08-26 for the Skyrim Special Edition → Utilities category,
 posted from the `ohnomomo` account. Revised 2026-09-10 for 1.2.0 (four
 packs, new SHA-256, release link as the always-available download). The summary is the short form; the
-description is the long form in Nexus BBCode. Update the SHA-256 whenever
+description is the long form in Nexus BBCode. Checksum and release link
+updated 2027-01-01 for 1.2.1, to go live with that upload. Update the SHA-256 whenever
 the exe is rebuilt.
 
 If the upload form asks about AI-generated content, answer honestly: yes -
@@ -71,8 +72,8 @@ Download the zip, unzip it anywhere, and run [b]SkyrimAlchemyEffectFinder.exe[/b
 [list]
 [*][b]Read-only.[/b] It opens your save, reads it, and never writes a byte. It cannot corrupt a save - it doesn't have the code to write one. That's checkable, not marketing: the source contains exactly one call that touches a save file (a read), and the app's only file-write is its own settings file in its own folder.
 [*][b]Local-only.[/b] Serves only your own machine (127.0.0.1). No internet, no accounts, no telemetry - nothing leaves your PC.
-[*][b]Open source (MIT).[/b] Full source at [url=https://github.com/bshepp/skyrim-alchemy-effect-finder]github.com/bshepp/skyrim-alchemy-effect-finder[/url] - read it, build it yourself with one script, or grab the identical zip from the [url=https://github.com/bshepp/skyrim-alchemy-effect-finder/releases/tag/v1.2.0]GitHub release[/url] (the same file, always available even while the Nexus copy is in review).
-[*]SHA-256 of the download (Alembic-1.2.0.zip): [code]ac048c8bc22df7273cecc1d688f68815dd8ac9345b4b406d585c536b3a24b40a[/code]
+[*][b]Open source (MIT).[/b] Full source at [url=https://github.com/bshepp/skyrim-alchemy-effect-finder]github.com/bshepp/skyrim-alchemy-effect-finder[/url] - read it, build it yourself with one script, or grab the identical zip from the [url=https://github.com/bshepp/skyrim-alchemy-effect-finder/releases/tag/v1.2.1]GitHub release[/url] (the same file, always available even while the Nexus copy is in review).
+[*]SHA-256 of the download (Alembic-1.2.1.zip): [code]7b785a863f31f85fd555c2eee17d10b9ec48db0017b615eb2a17c97815346446[/code]
 [/list]
 
 [b]About antivirus warnings:[/b] since 1.0.1 the app ships as a plain folder rather than a single self-extracting exe, specifically because self-extracting Python apps are what antivirus heuristics flag (Windows Defender scans the folder build clean). If your scanner still complains: the source is public, the build script is in the repo, and the checksum above lets you verify the download. Or run it from source with Python - the README shows how.
