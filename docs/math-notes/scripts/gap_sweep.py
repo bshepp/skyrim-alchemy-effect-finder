@@ -13,8 +13,7 @@ import sys
 import time
 from pathlib import Path
 
-SCRIPTS = Path(r'F:\video-game-projects\skyrim-alchmey-effect-finder'
-               r'\docs\math-notes\scripts')
+SCRIPTS = Path(__file__).resolve().parent
 sys.path.insert(0, str(SCRIPTS))
 
 import numpy as np

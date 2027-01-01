@@ -1,10 +1,13 @@
 # Sequential re-render of the three cascade modes from the corrected
 # (aligned) barycenter layout. One Blender at a time; per-version logs;
 # new version tags so nothing is overwritten.
-$B = "C:\Program Files\Blender Foundation\Blender 5.0\blender.exe"
-$S = "F:\video-game-projects\skyrim-alchmey-effect-finder\docs\math-notes\anim\build_scene.py"
-$JSON = "F:\video-game-projects\skyrim-alchmey-effect-finder\docs\math-notes\anim\plans-uesp.json"
-$R = "F:\video-game-projects\skyrim-alchmey-effect-finder\docs\math-notes\anim\render"
+#
+# Blender somewhere else:  .\render_aligned.ps1 -B "D:\Blender\blender.exe"
+param([string]$B = "$env:ProgramFiles\Blender Foundation\Blender 5.0\blender.exe")
+$S = Join-Path $PSScriptRoot "build_scene.py"
+$JSON = Join-Path $PSScriptRoot "plans-uesp.json"
+$R = Join-Path $PSScriptRoot "render"
+New-Item -ItemType Directory -Force $R | Out-Null
 $jobs = @(
   @{ mode = "brew";       tag = "v13-eq-brew-aligned" },
   @{ mode = "ingredient"; tag = "v14-eq-ingredients-aligned" },

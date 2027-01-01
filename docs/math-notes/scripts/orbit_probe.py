@@ -6,7 +6,7 @@ from collections import Counter, defaultdict
 from itertools import combinations
 from pathlib import Path
 
-sys.path.insert(0, r'F:\video-game-projects\skyrim-alchmey-effect-finder')
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 from alchemy_helper.data.loader import load_dataset
 
 ds = load_dataset()

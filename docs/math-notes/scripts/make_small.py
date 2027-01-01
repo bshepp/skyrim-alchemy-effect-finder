@@ -9,8 +9,7 @@ by drat-trim, validates the whole certificate pipeline.
 import sys
 from pathlib import Path
 
-SCRIPTS = Path(r'F:\video-game-projects\skyrim-alchmey-effect-finder'
-               r'\docs\math-notes\scripts')
+SCRIPTS = Path(__file__).resolve().parent
 sys.path.insert(0, str(SCRIPTS))
 
 import rung2_encode as R
