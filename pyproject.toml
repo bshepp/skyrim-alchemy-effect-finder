@@ -16,6 +16,11 @@ build-backend = "setuptools.build_meta"
 [tool.setuptools.packages.find]
 include = ["alchemy_helper*"]
 
+# Without these, only an editable install finds the dataset and the web UI.
+[tool.setuptools.package-data]
+"alchemy_helper.data" = ["*.json", "packs/*.json"]
+"alchemy_helper.web" = ["static/*"]
+
 [tool.setuptools.dynamic]
 version = { attr = "alchemy_helper.__version__" }
 
