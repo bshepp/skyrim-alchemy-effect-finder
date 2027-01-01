@@ -14,7 +14,8 @@ telemetry, nothing leaves your computer.
 files at exactly one point – a single `read_bytes()` in
 `alchemy_helper/saveparser/api.py` – and parsing operates on that in-memory
 copy. The app's only file-write is its own `overrides.json` in
-`~/.skyrim_alchemy_helper/`. It cannot modify or corrupt a save.
+`~/.skyrim_alchemy_helper/` (by way of a temporary file beside it). It cannot
+modify or corrupt a save.
 
 ![The Discovery Plan tab with a save loaded, listing brews in order](docs/screenshots/01-discovery-plan.png)
 
@@ -204,7 +205,7 @@ describes:
 ```bash
 pytest -v
 ```
-→ **119 passed** – dataset, save parser, app state, web API,
+→ **129 passed** – dataset, save parser, app state, web API,
 combinatorics, and packaging, all green.
 
 ```bash

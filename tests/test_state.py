@@ -1,4 +1,9 @@
+import os
+import threading
 from pathlib import Path
+
+import pytest
+
 from alchemy_helper.state import Overrides, AppState
 from alchemy_helper.data.loader import load_dataset
 from alchemy_helper.saveparser.api import PlayerState
@@ -64,3 +69,39 @@ def test_set_known_coerces_to_set(tmp_path):
     ov.set_known("wheat", frozenset({1, 2}))
     assert ov.known["wheat"] == {1, 2}
     assert isinstance(ov.known["wheat"], set)
+
+def test_interrupted_save_keeps_the_previous_file(tmp_path, monkeypatch):
+    """Dying before the swap must leave the last good edits in place."""
+    p = tmp_path / "o.json"
+    ov = Overrides(p); ov.set_have("wheat", 7); ov.save()
+
+    def die(*args, **kwargs):
+        raise OSError("power cut")
+    monkeypatch.setattr(os, "replace", die)
+    ov.set_have("wheat", 99)
+    with pytest.raises(OSError):
+        ov.save()
+    assert Overrides(p).have == {"wheat": 7}
+
+def test_save_leaves_no_temporary_file(tmp_path):
+    p = tmp_path / "o.json"
+    ov = Overrides(p); ov.set_have("wheat", 7); ov.save(); ov.save()
+    assert [f.name for f in tmp_path.iterdir()] == ["o.json"]
+
+def test_simultaneous_saves_all_succeed(tmp_path):
+    """The web server runs requests on several threads."""
+    p = tmp_path / "o.json"
+    ov = Overrides(p); ov.set_have("wheat", 7)
+    errors = []
+
+    def work():
+        try:
+            for _ in range(20):
+                ov.save()
+        except Exception as e:
+            errors.append(e)
+    threads = [threading.Thread(target=work) for _ in range(8)]
+    for t in threads: t.start()
+    for t in threads: t.join()
+    assert errors == []
+    assert Overrides(p).have == {"wheat": 7}

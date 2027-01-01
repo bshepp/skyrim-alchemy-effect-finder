@@ -4,6 +4,8 @@ Provides AppState which combines parsed save data with manual overrides,
 supporting both save-based and manual modes. Overrides persist to disk as JSON.
 """
 import json
+import os
+import threading
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -25,6 +27,7 @@ class Overrides:
             path: Path to overrides.json file (may not exist yet).
         """
         self.path = Path(path)
+        self._save_lock = threading.Lock()
         self.have: dict[str, int] = {}
         self.known: dict[str, set[int]] = {}
 
@@ -94,16 +97,27 @@ class Overrides:
             self.known[ingredient_id] = set(slots)
 
     def save(self) -> None:
-        """Write overrides to JSON file, creating parent directories."""
+        """Write overrides to JSON file, creating parent directories.
+
+        The JSON goes to a temporary file beside the real one and is then
+        swapped in, so a crash mid-write leaves the previous edits intact.
+        The lock keeps overlapping web requests from sharing that file or
+        putting older edits over newer ones.
+        """
         self.path.parent.mkdir(parents=True, exist_ok=True)
 
-        # Serialize sets as sorted lists for JSON compatibility
-        data = {
-            "have": self.have,
-            "known": {k: sorted(v) for k, v in self.known.items()}
-        }
-
-        self.path.write_text(json.dumps(data, indent=2), encoding="utf-8")
+        temporary = self.path.with_name(self.path.name + ".tmp")
+        with self._save_lock:
+            # Serialize sets as sorted lists for JSON compatibility
+            data = {
+                "have": self.have,
+                "known": {k: sorted(v) for k, v in self.known.items()}
+            }
+            with open(temporary, "w", encoding="utf-8") as f:
+                f.write(json.dumps(data, indent=2))
+                f.flush()
+                os.fsync(f.fileno())
+            os.replace(temporary, self.path)
 
 
 @dataclass
