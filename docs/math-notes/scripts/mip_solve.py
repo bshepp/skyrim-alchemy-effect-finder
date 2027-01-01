@@ -1,17 +1,22 @@
 """Exact set-cover MIP for the full-game discovery plan, warm-started.
 
-Pickle is used only for session-local scratch files this same session
-wrote (cover.pkl above, mip-result.pkl below) - trusted by construction.
+Usage: python mip_solve.py [WORK_DIR]
+
+Reads cover.pkl from WORK_DIR (default: the current folder) and writes
+mip-result.pkl there. Unpickling runs code, so only point this at a
+cover.pkl made on this machine.
 """
 import pickle
+import sys
 import time
+from pathlib import Path
 
 import numpy as np
 import highspy
 
-SCRATCH = r'C:\Users\Snarf\AppData\Local\Temp\claude\F--video-game-projects-skyrim-alchmey-effect-finder\3dd155bd-a425-4b86-8cbd-4d2229ecf9f5\scratchpad'
+WORK_DIR = Path(sys.argv[1]) if len(sys.argv) > 1 else Path.cwd()
 
-with open(SCRATCH + r'\cover.pkl', 'rb') as f:
+with open(WORK_DIR / 'cover.pkl', 'rb') as f:
     data = pickle.load(f)
 nrows, covers = data['rows'], data['covers']
 ncols = len(covers)
@@ -69,7 +74,7 @@ print(f'gap: {info.mip_gap:.6f}')
 vals = np.array(h.getSolution().col_value)
 picked = np.where(vals > 0.5)[0]
 print(f'sets in best solution: {len(picked)}')
-with open(SCRATCH + r'\mip-result.pkl', 'wb') as f:
+with open(WORK_DIR / 'mip-result.pkl', 'wb') as f:
     pickle.dump({'picked': picked.tolist(),
                  'objective': h.getObjectiveValue(),
                  'dual_bound': float(info.mip_dual_bound),
