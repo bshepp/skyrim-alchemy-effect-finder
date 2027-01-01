@@ -16,8 +16,7 @@ files at exactly one point – a single `read_bytes()` in
 copy. The app's only file-write is its own `overrides.json` in
 `~/.skyrim_alchemy_helper/`. It cannot modify or corrupt a save.
 
-<!-- screenshot: four-tab UI (Effect Finder / Discovery Tracker / Discovery
-     Plan / Best Potions) with a loaded save, goes here -->
+![The Discovery Plan tab with a save loaded, listing brews in order](docs/screenshots/01-discovery-plan.png)
 
 ## What it does
 
@@ -205,8 +204,8 @@ describes:
 ```bash
 pytest -v
 ```
-→ **118 passed** – dataset, save parser, app state, web API, and
-combinatorics, all green.
+→ **119 passed** – dataset, save parser, app state, web API,
+combinatorics, and packaging, all green.
 
 ```bash
 python -m alchemy_helper --no-browser
