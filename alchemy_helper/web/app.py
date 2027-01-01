@@ -11,6 +11,7 @@ from typing import Any
 from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from alchemy_helper import __version__
 from alchemy_helper.combinatorics.core import (best_potions,
@@ -24,6 +25,10 @@ from alchemy_helper.state import AppState, Overrides
 from alchemy_helper.web.saves import default_saves_dir, list_saves
 
 STATIC_DIR = Path(__file__).parent / "static"
+
+# The names this machine answers to. Anything else in the Host header means
+# another site has pointed its own name at us (DNS rebinding) to read the API.
+LOCAL_HOSTS = ["127.0.0.1", "localhost"]
 
 class LoadSaveRequest(BaseModel):
     path: str
@@ -78,6 +83,7 @@ def create_app(data_dir: Path | None = None,
     state = AppState(dataset=dataset, player=None, overrides=overrides, last_error=None)
 
     app = FastAPI(title="Alembic - Skyrim Alchemy Effect Finder")
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=LOCAL_HOSTS)
 
     def state_payload() -> dict:
         known_effects = {

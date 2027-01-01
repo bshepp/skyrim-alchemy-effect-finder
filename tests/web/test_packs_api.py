@@ -17,7 +17,8 @@ VANILLA_PLUGINS = ("Skyrim.esm", "Update.esm")
 
 def client(tmp_path):
     return TestClient(create_app(overrides_path=tmp_path / "o.json",
-                                 saves_dir=tmp_path))
+                                 saves_dir=tmp_path),
+                      base_url="http://127.0.0.1:8712")
 
 
 def fake_cause_save(path, dataset):

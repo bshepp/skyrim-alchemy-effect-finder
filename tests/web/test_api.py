@@ -1,6 +1,8 @@
 from pathlib import Path
 from fastapi.testclient import TestClient
 
+import pytest
+
 import alchemy_helper.web.app as app_module
 from alchemy_helper.web.app import create_app
 from alchemy_helper.combinatorics.types import Combo, PlannedBrew
@@ -9,7 +11,8 @@ FIXTURE = Path(__file__).parent.parent / "fixtures" / "player.ess"
 
 def client(tmp_path):
     return TestClient(create_app(overrides_path=tmp_path / "o.json",
-                                 saves_dir=tmp_path))
+                                 saves_dir=tmp_path),
+                      base_url="http://127.0.0.1:8712")
 
 def test_dataset_endpoints(tmp_path):
     c = client(tmp_path)
@@ -194,3 +197,21 @@ def test_override_out_of_range_slot_is_422(tmp_path):
     r = c.post("/api/override",
                json={"ingredient_id": "wheat", "known_slots": [7, 99, -1]})
     assert r.status_code == 422
+
+@pytest.mark.parametrize("host", ["127.0.0.1:8712", "localhost:8712", "localhost"])
+def test_local_host_headers_are_served(tmp_path, host):
+    c = client(tmp_path)
+    assert c.get("/api/state", headers={"Host": host}).status_code == 200
+    assert c.get("/", headers={"Host": host}).status_code == 200
+
+@pytest.mark.parametrize("host", ["evil.example", "evil.example:8712",
+                                  "127.0.0.1.evil.example", "testserver"])
+def test_foreign_host_headers_are_refused(tmp_path, host):
+    """DNS rebinding: a website that points its own name at 127.0.0.1 must
+    not be able to read or change anything."""
+    c = client(tmp_path)
+    assert c.get("/api/state", headers={"Host": host}).status_code == 400
+    r = c.post("/api/override", json={"ingredient_id": "wheat", "have": 3},
+               headers={"Host": host})
+    assert r.status_code == 400
+    assert not (tmp_path / "o.json").exists()
